@@ -25,9 +25,8 @@ class CWPageMetricsLogger extends PageMetricsLogger
             ['Name' => 'Application', 'Value' => $this->appName],
             ['Name' => 'Page', 'Value' => $metrics['page']],
             ['Name' => 'Type', 'Value' => $metrics['type']],
-            ['Name' => 'Authenticated', 'Value' => $metrics['authenticated'] ? 'true' : 'false'],
-            ['Name' => 'Blocked', 'Value' => $metrics['blocked'] ? 'true' : 'false'],
-            ['Name' => 'DebugCookie', 'Value' => $metrics['debugCookie'] ? 'true' : 'false']
+            ['Name' => 'Method', 'Value' => $metrics['method']],
+            ['Name' => 'StatusClass', 'Value' => $metrics['statusClass']]
         ];
 
         $this->client->putMetricData([

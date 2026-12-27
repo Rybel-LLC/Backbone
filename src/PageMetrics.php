@@ -9,6 +9,7 @@ class PageMetrics
     private $appName;
     private $type;
     private $page;
+    private $method;
     private $startedAt;
     private $authenticated = false;
     private $blocked = false;
@@ -36,6 +37,7 @@ class PageMetrics
         $this->appName = $config['appName'];
         $this->type = $type;
         $this->page = self::normalizePagePath($requestUri);
+        $this->method = self::normalizeRequestMethod();
         $this->startedAt = isset($_SERVER['REQUEST_TIME_FLOAT']) && is_numeric($_SERVER['REQUEST_TIME_FLOAT'])
             ? (float) $_SERVER['REQUEST_TIME_FLOAT']
             : microtime(true);
@@ -109,7 +111,9 @@ class PageMetrics
             'authenticated' => $this->authenticated,
             'blocked' => $this->blocked,
             'debugCookie' => $this->debugCookie,
-            'durationMs' => max(0, round((microtime(true) - $this->startedAt) * 1000, 2))
+            'durationMs' => max(0, round((microtime(true) - $this->startedAt) * 1000, 2)),
+            'method' => $this->method,
+            'statusClass' => self::responseStatusClass()
         ];
 
         try {
@@ -143,5 +147,27 @@ class PageMetrics
         }
 
         return substr($path, 0, 255);
+    }
+
+    private static function normalizeRequestMethod()
+    {
+        if (!isset($_SERVER['REQUEST_METHOD']) || !is_string($_SERVER['REQUEST_METHOD'])) {
+            return PHP_SAPI === 'cli' ? 'CLI' : 'UNKNOWN';
+        }
+
+        $method = strtoupper($_SERVER['REQUEST_METHOD']);
+        $knownMethods = ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'CONNECT', 'OPTIONS', 'TRACE', 'PATCH'];
+
+        return in_array($method, $knownMethods, true) ? $method : 'OTHER';
+    }
+
+    private static function responseStatusClass()
+    {
+        $statusCode = http_response_code();
+        if (!is_int($statusCode) || $statusCode < 100 || $statusCode > 599) {
+            return 'UNKNOWN';
+        }
+
+        return floor($statusCode / 100) . 'xx';
     }
 }
