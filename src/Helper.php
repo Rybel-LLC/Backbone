@@ -10,6 +10,7 @@ class Helper
     protected $conn;
     protected $error;
     protected $log;
+    protected $pageMetrics;
 
     /**
     * Setup the helper
@@ -34,10 +35,17 @@ class Helper
         } else {
             $this->log = new LocalLogHelper($input['type']);
         }
+
+        $this->pageMetrics = PageMetrics::forRequest($input, $input['type']);
     }
 
     public function getLogger() {
         return $this->log;
+    }
+
+    public function getPageMetrics()
+    {
+        return $this->pageMetrics;
     }
 
     public function getLastInsertID() {
